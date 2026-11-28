@@ -6,4 +6,6 @@
 | cal_1 | 2 | 9.80 | 0.75 | 0.45 | 11.00 | read+decode |
 | cal_1 | 4 | 7.72 | 0.62 | 0.49 | 8.83 | read+decode |
 
-Interpretation (to be written by the author from the table above): if read+decode dominates, tuning P (shuffle partitions) can only have a small effect and the read partitioning Q becomes the relevant knob.
+For the measured `cal_1` pilot, read and decode dominate total duration. Increasing `p` from 1 to 4 reduces
+total median time from 11.42 s to 8.83 s, mainly by reducing decode time. This makes read partitioning `Q`
+plausible as an additional tuning knob; it does not prove a benefit outside these runs or on a cluster.

@@ -24,7 +24,26 @@ Status totals: ERROR=18, OK=389.
 
 ## Run 2 (current)
 
-`results/runs.csv` currently contains 0 campaign records. No real run-2 campaign has been launched. Run-1 data and derived outputs remain under `results/archive_run1/`; run IDs include the code version, so the ledgers are not mixed.
+The current ledger contains 633 records dated 2026-11-28 at code version `5d4468a986`.
+
+| method | status | runs |
+|---|---|---:|
+| B0 | OK | 39 |
+| B0mp | OK | 48 |
+| B1 | OK | 24 |
+| B2 | OK | 45 |
+| B3 | OK | 40 |
+| B4 | OK | 40 |
+| B4_nomargin | OK | 40 |
+| GRID | OK | 126 |
+| GRID_AQEOFF | OK | 54 |
+| GRID_Q | OK | 24 |
+| GRID_STRAT | OK | 54 |
+| PILOT | OK | 63 |
+| SIZEUP | EQUIV_FAIL | 1 |
+| SIZEUP | OK | 35 |
+
+Status totals: OK=632, EQUIV_FAIL=1. Run 1 remains archived under `results/archive_run1/`; code versions keep the ledgers distinct.
 
 ## Completed code and validation
 
@@ -33,14 +52,15 @@ Status totals: ERROR=18, OK=389.
 - Added UK-DALE multiprocessing B0mp to size-up and final campaign specifications; it merges compact per-file partials using the existing reducer.
 - Fixed infeasible-decision miss counts, per-run hit-rate reporting, multiplicative margin, deadline scenarios, paired statistics, and second-lot calibration-grid coverage.
 - Updated the incident mining evaluation and verified incident source rows against the UCI dataset page.
-- Full pytest suite passed (39 tests); `make smoke` passed on synthetic data and wrote only to its isolated smoke results directory.
+- Full pytest suite passed (44 tests, 2 PySpark/pandas version warnings); `make smoke` passed on synthetic data and wrote only to its isolated smoke results directory.
+- Regenerated `docs/report_facts.md`, the held-out result tables, and figures from the Run 2 ledger.
+- The log-linear held-out model accuracy is 12.4% MAPE (log-linear CV MAPE 11.2%, MAE 1.52 s). The selected fixed configuration is B2: p=4, P=64.
+- Under moderate and tight deadlines, all 15 decisions per method hit the deadline for B2, B3, B4, and B4_nomargin. Under strict deadlines, B2 hits 86.7% and B3/B4/B4_nomargin hit 33.3%; B3 has one infeasible decision and B4 has one.
 - MetroPT expanding-window analysis evaluated 4 incidents; 3 were detected. This is ongoing-incident detection, never prediction; the first (18 Apr) incident has little training history.
 - The optional larger-volume expansion was not retained: the week-12/13 download was too slow to complete within the available time. The verified original six-lot configuration is restored; its files remain disjoint between calibration and test.
 
 ## Remaining work
 
-- Obtain/verify the source files required by the active lots (`make download`) before starting campaigns.
-- Run the budget gate, then launch the sequential, resumable run-2 campaign with `bash scripts/run_all.sh`; do not run it concurrently with other Spark work.
-- After run 2, regenerate diagnosis, report facts, figures, and package outputs from the completed ledger.
-- Authors: write a state-of-the-art section with at least eight non-paywalled references published since 2023, complete the report narrative, and add `contributions.md`.
+- Rebuild `dist/tests.zip` and `dist/results.zip` with `make package` after the final report review.
+- Authors: write a state-of-the-art section with at least eight non-paywalled references published since 2023, complete the French/English abstract and author metadata, and fill `contributions.md`.
 - The multi-node protocol is documented but has not been executed.

@@ -14,12 +14,7 @@ results/equivalence/
 results/figures/
 results/metropt_scores.parquet
 
-# Local UK-DALE manifests contain absolute paths and can be regenerated.
-manifests/lots/
-manifests/splits.json
-
 logs/
-manifests/ukdale_all.csv
 manifests/ukdale_listing_cache.json
 
 # OS/editor-local files

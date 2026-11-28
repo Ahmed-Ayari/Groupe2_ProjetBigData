@@ -1,0 +1,44 @@
+{
+  "cal_1": {
+    "split": "calibration",
+    "files": 2,
+    "source_gb": 0.366,
+    "first": 1363392000.236972,
+    "last": 1363395600.2909849
+  },
+  "test_1": {
+    "split": "test",
+    "files": 3,
+    "source_gb": 0.547,
+    "first": 1363402800.247387,
+    "last": 1363410000.154465
+  },
+  "cal_2": {
+    "split": "calibration",
+    "files": 3,
+    "source_gb": 0.562,
+    "first": 1363417200.3488781,
+    "last": 1363424400.901139
+  },
+  "test_2": {
+    "split": "test",
+    "files": 5,
+    "source_gb": 0.952,
+    "first": 1363431600.284267,
+    "last": 1363446000.827343
+  },
+  "cal_3": {
+    "split": "calibration",
+    "files": 8,
+    "source_gb": 1.534,
+    "first": 1363453200.884468,
+    "last": 1363478400.081952
+  },
+  "test_3": {
+    "split": "test",
+    "files": 12,
+    "source_gb": 2.209,
+    "first": 1363485600.7370849,
+    "last": 1363525200.517709
+  }
+}

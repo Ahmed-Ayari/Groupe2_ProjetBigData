@@ -3,10 +3,18 @@
 Authors: TO_FILL | Supervisor: Dr. Chiraz Trabelsi | M2 DSIR, 2026-2027
 
 ## Résumé / Abstract
-TO_WRITE (FR + EN, after results). Keywords: TO_WRITE.
+This study compares a local Python baseline and Spark configurations for UK-DALE batch processing, with
+MetroPT-3 used for ongoing-incident analysis. A log-linear runtime model is calibrated on held-out-by-design
+calibration data and used jointly with resource and partition choices. On Run 2, the model reached 11.2% grouped
+CV MAPE and 12.4% held-out MAPE. Deadline hit rates are reported by scenario, without extrapolating beyond the
+three test lots or claiming energy or CO2 savings. A French/English abstract and keywords remain to be completed.
 
 ## 1. Introduction
-Context, problem, Q1-Q3, hypotheses H1-H3, scope (single machine, local parallelism), contributions. TO_WRITE.
+The project studies whether processing runtime can be controlled by jointly choosing Spark workers `p` and shuffle
+partitions `P`, rather than tuning resources or partitions separately. Q1 measures the size-up crossover, Q2 measures
+the effect of partitions and task-phase times, and Q3 evaluates deadline-aware cost decisions on held-out lots.
+The experiment is restricted to one Linux PC with `local[p]`, three UK-DALE calibration lots, three test lots,
+and one-house input. The primary evidence is the Run 2 ledger in `results/runs.csv` (633 campaign records).
 
 ## Part I
 ### 2. Foundations
@@ -20,7 +28,12 @@ Positioning: precise difference of this work. TO_WRITE.
 
 ## Part II
 ### 4. Contribution
-Architecture (docs: src/bigdata), B0 and Spark pipelines, decision algorithm, features, objective min p x T_hat s.t. T_hat*(1+relative margin) <= D, calibration cost. TO_WRITE.
+The implementation separates acquisition, preparation, window processing, campaign execution, calibration, and
+evaluation in `src/bigdata/`. B0 is a local chunked Python baseline, with optional multiprocessing for UK-DALE.
+B1 uses Spark with the baseline single-worker setting; B2 freezes the lowest-cost fixed `(p,P)` choice selected on
+calibration; B3 varies resources with the fixed partition choice; and B4 selects `(p,P)` jointly.
+The selector minimizes predicted cost `p × T_hat` subject to `T_hat × (1 + relative margin) <= deadline`.
+The Run 2 calibration uses 90 runs, and the fitted log-linear model is used in the final decisions.
 
 ### 5. Experimental study
 5.1 Hardware and versions: environment/hardware.json. 5.2 Data and need: docs/audit_metropt3.md, manifests, licences (CC BY 4.0), quality, labels limits.
@@ -29,6 +42,24 @@ Architecture (docs: src/bigdata), B0 and Spark pipelines, decision algorithm, fe
  - Q1 crossover: fig_time_vs_volume. Q2: fig_partitions_effect, fig_task_times, docs/pilot_diagnosis.md. Q3: fig_final_cost_hit_rate, fig_model_accuracy, results/final_*.csv.
  - Ablation B4 vs B3, failures table, equivalence table, calibration and preparation costs.
  - Data mining: results/metropt_mining.json (detection of an ongoing incident, not prediction).
+
+Run 2 contains 633 campaign records measured on 2026-11-28 at code version `5d4468a986`; 632 are `OK` and
+one `SIZEUP` run is `EQUIV_FAIL`. The selected fixed configuration is B2 `(p=4,P=64)`. The log-linear selector
+model has 11.23% grouped-CV MAPE and 1.52 s MAE, compared with 35.65% MAPE for the volume-rule model and 17.61%
+for the depth-3 tree. The multiplicative relative margin is 20.11%.
+
+On held-out lots, the chosen configurations reach 100% hit rate under moderate and tight deadlines for B2, B3,
+B4, and B4_nomargin. Under strict deadlines, B2 reaches 86.7%; B3, B4, and B4_nomargin reach 33.3%. B3 and B4
+each contain one infeasible strict-decision; strict aggregate results cover only two test lots. Per-lot and
+paired-ratio estimates therefore remain the primary evidence, and no bootstrap interval is reported for aggregates
+with fewer than five independent test lots.
+
+MetroPT-3 expanding-window evaluation detects 3 of 4 incidents (75%), with a median detection delay of 10 minutes
+and 0.519 false alerts per day outside incidents. These claims describe detection of ongoing incidents, not
+failure prediction. The first incident has comparatively little preceding training history.
+
+Validation includes 44 passing pytest tests and a completed synthetic `make smoke` run. The smoke pipeline was
+isolated by `configs/smoke.yaml` and is not a replacement for the real Run 2 campaign.
 5.5 Discussion: threats to validity (one machine, one house, OS cache, few lots), socio-economic utility (sourced), sobriety (core-minutes are not kWh/CO2).
 
 ### 6. Conclusion and perspectives
