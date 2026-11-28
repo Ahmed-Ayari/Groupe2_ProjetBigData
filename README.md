@@ -5,8 +5,8 @@ machine**; performance measurements are recorded in `results/runs.csv`. Read `AS
 
 ## Verified Run 2 status
 
-The real Run 2 campaign is complete in `results/runs.csv`: 633 records were measured at code version `5d4468a986`
-(632 `OK`, 1 `EQUIV_FAIL`) on 2026-11-28. The archived Run 1 ledger remains separated under
+The real Run 2 campaign is complete in `results/runs.csv`: 643 records were measured at code version `5d4468a986`
+(642 `OK`, 1 `EQUIV_FAIL`), including ten follow-up `SIZEUP` runs on 2026-11-29. The archived Run 1 ledger remains separated under
 `results/archive_run1/`. The 44-test pytest suite passed, and `make smoke` completed its synthetic pipeline.
 
 Fresh derived outputs are in `docs/report_facts.md`, `results/decisions.json`, `results/final_summary.csv`,
@@ -14,6 +14,9 @@ Fresh derived outputs are in `docs/report_facts.md`, `results/decisions.json`, `
 11.2% CV MAPE and 12.4% held-out MAPE; B2 selected p=4 and P=64. Under moderate and tight deadlines, all tested
 B2/B3/B4 variants hit 100% of the 15 decisions. Under strict deadlines, B2 hit 86.7% and B3/B4 hit 33.3%.
 The figures and paired results are limited to the tested lots and one local machine.
+The isolated `test_2` `p_mean` equivalence failure did not recur in ten repeated runs; SHA-256 values for the five
+`test_2` FLAC inputs were unchanged before and after. SHA-256 values are now recorded for all 38 manifest-listed
+FLAC files.
 
 ## 0. Requirements
 Python 3.10+, Java 17 or 21 (recommended for PySpark), 16 GB RAM, 4 cores, and 50 GB free SSD are recommended for real campaigns.

@@ -24,7 +24,7 @@ Status totals: ERROR=18, OK=389.
 
 ## Run 2 (current)
 
-The current ledger contains 633 records dated 2026-11-28 at code version `5d4468a986`.
+The current ledger contains 643 records at code version `5d4468a986`: 633 campaign records from 2026-11-28 and ten follow-up runs from 2026-11-29.
 
 | method | status | runs |
 |---|---|---:|
@@ -41,9 +41,9 @@ The current ledger contains 633 records dated 2026-11-28 at code version `5d4468
 | GRID_STRAT | OK | 54 |
 | PILOT | OK | 63 |
 | SIZEUP | EQUIV_FAIL | 1 |
-| SIZEUP | OK | 35 |
+| SIZEUP | OK | 45 |
 
-Status totals: OK=632, EQUIV_FAIL=1. Run 1 remains archived under `results/archive_run1/`; code versions keep the ledgers distinct.
+Status totals: OK=642, EQUIV_FAIL=1. Run 1 remains archived under `results/archive_run1/`; code versions keep the ledgers distinct.
 
 ## Completed code and validation
 
@@ -56,6 +56,8 @@ Status totals: OK=632, EQUIV_FAIL=1. Run 1 remains archived under `results/archi
 - Regenerated `docs/report_facts.md`, the held-out result tables, and figures from the Run 2 ledger.
 - The log-linear held-out model accuracy is 12.4% MAPE (log-linear CV MAPE 11.2%, MAE 1.52 s). The selected fixed configuration is B2: p=4, P=64.
 - Under moderate and tight deadlines, all 15 decisions per method hit the deadline for B2, B3, B4, and B4_nomargin. Under strict deadlines, B2 hits 86.7% and B3/B4/B4_nomargin hit 33.3%; B3 has one infeasible decision and B4 has one.
+- Rechecked `SIZEUP` on `test_2` at p=2, P=64, Q=8 for repetitions 101-110: all ten runs passed equivalence (`p_mean` included; max scaled error 0). SHA-256 values of the five `test_2` FLAC files matched before and after. The original one-off `p_mean` mismatch was therefore not caused by changed inputs; it is consistent with a transient Spark result anomaly, but the saved failure report does not contain enough row-level evidence to establish its internal cause. Keep the original `EQUIV_FAIL` in the ledger.
+- SHA-256 values are recorded for all 38 manifest-listed FLACs. The five files missing at the start of this follow-up were downloaded with the configured disk guard; their byte sizes matched the manifest.
 - MetroPT expanding-window analysis evaluated 4 incidents; 3 were detected. This is ongoing-incident detection, never prediction; the first (18 Apr) incident has little training history.
 - The optional larger-volume expansion was not retained: the week-12/13 download was too slow to complete within the available time. The verified original six-lot configuration is restored; its files remain disjoint between calibration and test.
 

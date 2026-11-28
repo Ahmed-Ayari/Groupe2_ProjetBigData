@@ -14,7 +14,7 @@ The project studies whether processing runtime can be controlled by jointly choo
 partitions `P`, rather than tuning resources or partitions separately. Q1 measures the size-up crossover, Q2 measures
 the effect of partitions and task-phase times, and Q3 evaluates deadline-aware cost decisions on held-out lots.
 The experiment is restricted to one Linux PC with `local[p]`, three UK-DALE calibration lots, three test lots,
-and one-house input. The primary evidence is the Run 2 ledger in `results/runs.csv` (633 campaign records).
+and one-house input. The primary evidence is the Run 2 ledger in `results/runs.csv` (643 campaign records).
 
 ## Part I
 ### 2. Foundations
@@ -43,8 +43,11 @@ The Run 2 calibration uses 90 runs, and the fitted log-linear model is used in t
  - Ablation B4 vs B3, failures table, equivalence table, calibration and preparation costs.
  - Data mining: results/metropt_mining.json (detection of an ongoing incident, not prediction).
 
-Run 2 contains 633 campaign records measured on 2026-11-28 at code version `5d4468a986`; 632 are `OK` and
-one `SIZEUP` run is `EQUIV_FAIL`. The selected fixed configuration is B2 `(p=4,P=64)`. The log-linear selector
+Run 2 contains 643 campaign records at code version `5d4468a986`; 642 are `OK` and one `SIZEUP` run is
+`EQUIV_FAIL`. Ten follow-up runs of the failing `test_2` SIZEUP configuration (repetitions 101-110) all passed
+equivalence. The five input FLAC hashes matched before and after, so the original `p_mean` mismatch was not caused
+by changed input files. This points to a non-reproducible, run-specific Spark result anomaly; the recorded summary
+does not identify the lower-level cause, so the original failure remains recorded. The selected fixed configuration is B2 `(p=4,P=64)`. The log-linear selector
 model has 11.23% grouped-CV MAPE and 1.52 s MAE, compared with 35.65% MAPE for the volume-rule model and 17.61%
 for the depth-3 tree. The multiplicative relative margin is 20.11%.
 

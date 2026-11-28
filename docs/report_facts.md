@@ -34,7 +34,7 @@
 | GRID_STRAT | OK | 54 |
 | PILOT | OK | 63 |
 | SIZEUP | EQUIV_FAIL | 1 |
-| SIZEUP | OK | 35 |
+| SIZEUP | OK | 45 |
 
 ## Median / min / max duration_s (s) per dataset, method, p, scope (filter: status=OK, stop_after=write)
 
@@ -132,7 +132,7 @@
 | ukdale | SIZEUP | 2 | raw | cal_2 | 3 | 11.88 | 11.85 | 11.93 |
 | ukdale | SIZEUP | 2 | raw | cal_3 | 3 | 20.67 | 20.36 | 20.71 |
 | ukdale | SIZEUP | 2 | raw | test_1 | 3 | 11.96 | 11.74 | 12.07 |
-| ukdale | SIZEUP | 2 | raw | test_2 | 2 | 16.09 | 15.97 | 16.21 |
+| ukdale | SIZEUP | 2 | raw | test_2 | 12 | 17.28 | 15.97 | 22.53 |
 | ukdale | SIZEUP | 2 | raw | test_3 | 3 | 28.85 | 28.79 | 29.02 |
 | ukdale | SIZEUP | 4 | raw | cal_1 | 3 | 8.82 | 8.69 | 9.00 |
 | ukdale | SIZEUP | 4 | raw | cal_2 | 3 | 9.90 | 9.69 | 10.05 |
