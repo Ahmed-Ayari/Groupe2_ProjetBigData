@@ -1,0 +1,36 @@
+{
+  "analysis": "post-hoc linear fit; no measurements, decisions, or result tables are modified",
+  "source": "results/runs.csv",
+  "linear_model_data": "B1 Spark raw workload-A write runs on calibration lots, grouped by lot mean",
+  "models_by_p": {
+    "1": {
+      "intercept_seconds": 5.624045462210908,
+      "slope_seconds_per_byte": 1.4973175312297713e-08,
+      "calibration_lots": [
+        "cal_1",
+        "cal_2",
+        "cal_3"
+      ]
+    }
+  },
+  "skipped_p": {
+    "2": "Only 2 calibration lots have eligible runs; 3 are required.",
+    "4": "Only 2 calibration lots have eligible runs; 3 are required."
+  },
+  "test_3_p1": {
+    "comparison_method": "B4",
+    "predicted_seconds": 41.13571532165729,
+    "measured_median_seconds": 42.955553780004266,
+    "relative_error_percent": -4.2365615111546076,
+    "displayed_value_error_percent": -4.418604651162787,
+    "measurement_count": 15
+  },
+  "loglinear_comparison": {
+    "source": "results/final_by_lot.csv",
+    "method": "B3",
+    "scenario": "moderate",
+    "predicted_seconds": 29.66884060659764,
+    "measured_median_seconds": 43.059524116994,
+    "relative_error_percent": -31.098075942533583
+  }
+}

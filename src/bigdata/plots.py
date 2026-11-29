@@ -19,7 +19,7 @@ SKIPPED: list[str] = []
 
 def _save(fig, out: Path, name: str, shows: str, not_shows: str, hyp: str, n: str) -> None:
     fig.tight_layout()
-    fig.savefig(out / f"{name}.png", dpi=150)
+    fig.savefig(out / f"{name}.png", dpi=300)
     plt.close(fig)
     (out / f"{name}.md").write_text(f"# {name}\n\n- Shows: {shows}\n- Does NOT show: {not_shows}\n- Hypothesis tested: {hyp}\n"
                                     f"- Trials: {n}\n- Script: src/bigdata/plots.py (data: results/runs.csv)\n")
@@ -50,18 +50,57 @@ def fig_time_vs_volume(runs, out):
           "behaviour beyond the largest lot, or on another machine/cluster", "Q1 / H1", n)
 
 
+def fig_pilot(runs, out):
+    r = _ok(runs)
+    r = r[(r.dataset == "ukdale") & (r.workload == "A") & (r.scope == "raw")
+          & (r.lot_id == "cal_1") & (r.method.isin(["B0", "PILOT"]))]
+    if r.empty:
+        return SKIPPED.append("pilot")
+    r["p"] = pd.to_numeric(r.p, errors="coerce")
+    summary = r.groupby(["method", "engine", "p"]).duration_s.agg(["median", "min", "max"]).reset_index()
+    fig, ax = plt.subplots(figsize=(6, 4))
+    for (method, engine), group in summary.groupby(["method", "engine"]):
+        x = group.p.to_numpy()
+        med = group["median"].to_numpy()
+        ax.errorbar(x, med, yerr=[med - group["min"].to_numpy(), group["max"].to_numpy() - med],
+                    marker="o", capsize=3, label=f"{method} ({engine})")
+    ax.set(xlabel="p (local[p] cores)", ylabel="Duration, raw scope (s)",
+           title="Pilot timings on UK-DALE cal_1")
+    ax.legend()
+    _save(fig, out, "fig_pilot", "median pilot runtime and min-max range for the local baseline and Spark",
+          "other volumes, cluster scaling, or generalisation beyond cal_1", "pilot resource sweep",
+          f"{len(r)} runs")
+
+
 def fig_speedup(runs, out):
     r = _ok(runs); r = r[(r.dataset == "ukdale") & (r.method == "GRID") & (r.scope == "raw") & (r.workload == "A")]
     if r.empty: return SKIPPED.append("speedup_efficiency")
-    P0 = sorted(r.P_initial.dropna().unique())[len(r.P_initial.dropna().unique()) // 2]
-    g = r[r.P_initial == P0].groupby("p").duration_s.median()
-    p0 = g.index.min(); S = g.loc[p0] / g; E = S / (g.index / p0)
+    P0 = 64
+    r = r[r.P_initial == P0]
     fig, ax = plt.subplots(1, 2, figsize=(9, 3.6))
-    ax[0].plot(g.index, S.values, "o-", label="measured"); ax[0].plot(g.index, g.index / p0, "k--", label="ideal")
-    ax[0].set(xlabel="p (local[p] cores)", ylabel="Relative speedup S(p)", title=f"Speedup at fixed volume, P={int(P0)}"); ax[0].legend()
-    ax[1].plot(g.index, E.values * 100, "o-"); ax[1].set(xlabel="p (local[p] cores)", ylabel="Relative efficiency (%)", title="Efficiency")
-    _save(fig, out, "fig_speedup_efficiency", "S(p)=T(p0)/T(p) and E=S/(p/p0) on one lot", "efficiency is not CPU utilisation; no multi-node claim",
-          "H1 (non proportional gain)", f"{len(r[r.P_initial == P0])} runs, local parallelism not a cluster")
+    for lot, group in r.groupby("lot_id"):
+        g = group.groupby("p").duration_s.median().sort_index()
+        if 1 not in g.index:
+            continue
+        p0 = 1
+        speedup = g.loc[p0] / g
+        efficiency = speedup / (g.index / p0)
+        volume_gib = group.GB.median()
+        speedup_four = f", S(4)={speedup.loc[4]:.2f}" if 4 in speedup.index else ""
+        label = f"{lot} ({volume_gib:.2f} GiB{speedup_four})"
+        ax[0].plot(g.index, speedup.values, "o-", label=label)
+        ax[1].plot(g.index, efficiency.values * 100, "o-", label=label)
+    if not ax[0].lines:
+        return SKIPPED.append("speedup_efficiency")
+    ax[0].plot([1, 2, 4], [1, 2, 4], "k--", label="ideal")
+    ax[0].set(xlabel="p (local[p] cores)", ylabel="Relative speedup S(p)",
+              title=f"Speedup by calibration volume, P={P0}")
+    ax[0].legend()
+    ax[1].set(xlabel="p (local[p] cores)", ylabel="Relative efficiency (%)", title="Efficiency by volume")
+    ax[1].legend()
+    _save(fig, out, "fig_speedup_efficiency", "S(p)=T(1)/T(p) and E=S/p, with one measured curve per available calibration volume",
+          "efficiency is not CPU utilisation; no multi-node claim", "H1 (non proportional gain)",
+          f"{len(r)} runs at P={P0}; local parallelism, not a cluster")
 
 
 def fig_partitions(runs, out):
@@ -75,6 +114,7 @@ def fig_partitions(runs, out):
         ax[0].plot(s.index, s["T"], "o-", label=lab); ax[1].plot(s.index, s.sh, "o-"); ax[2].plot(s.index, s.rss, "o-")
     for a, yl in zip(ax, ["Duration (s)", "Shuffle write (MiB)", "Peak RSS incl. JVM (MiB)"]):
         a.set(xlabel="P (initial shuffle partitions)", ylabel=yl, xscale="log")
+        a.set_xticks([16, 64, 256], labels=["16", "64", "256"])
     ax[0].legend(fontsize=7)
     _save(fig, out, "fig_partitions_effect", "duration, shuffle volume and memory vs P (prepared scope), AQE on/off", "decode cost (prepared scope excludes it)",
           "H2 / Q2", f"{len(r)} runs")
@@ -96,6 +136,7 @@ def fig_initial_effective_partitions(runs, out):
     ax.plot(lim, lim, "k--", linewidth=0.8, label="no coalescing")
     ax.set(xlabel="P_initial (requested partitions)", ylabel="P_effective (last shuffle-reading stage tasks)",
            title="AQE partition coalescing", xscale="log", yscale="log")
+    ax.set_xticks([16, 64, 256], labels=["16", "64", "256"])
     ax.legend(fontsize=7)
     _save(fig, out, "fig_initial_effective_partitions",
           "median effective shuffle tasks vs requested P, with AQE on/off",
@@ -152,7 +193,7 @@ def table_failures(runs, res: Path):
 def main() -> None:
     cfg = load_config(); res = resolve(cfg, "results"); out = res / "figures"; out.mkdir(parents=True, exist_ok=True)
     runs = pd.read_csv(res / "runs.csv", low_memory=False)
-    for f in (fig_time_vs_volume, fig_speedup, fig_partitions, fig_initial_effective_partitions, fig_task_times):
+    for f in (fig_pilot, fig_time_vs_volume, fig_speedup, fig_partitions, fig_initial_effective_partitions, fig_task_times):
         f(runs, out)
     fig_cost_and_hits(out, res); fig_model_accuracy(out, res); table_failures(runs, res)
     (out / "figures_skipped.txt").write_text("\n".join(SKIPPED))

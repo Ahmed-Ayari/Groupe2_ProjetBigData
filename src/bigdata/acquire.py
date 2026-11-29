@@ -32,6 +32,23 @@ def sha256_file(path: Path, chunk: int = 1 << 20) -> str:
     return h.hexdigest()
 
 
+def _mark_downloaded(all_manifest: pd.DataFrame, lot_manifest: pd.DataFrame, local_path: str) -> None:
+    import soundfile as sf
+
+    path = Path(local_path)
+    master_rows = all_manifest.index[all_manifest.local_path == local_path]
+    lot_rows = lot_manifest.index[lot_manifest.local_path == local_path]
+    if len(master_rows) != 1 or len(lot_rows) != 1:
+        raise ValueError(f"expected one manifest row per download: {local_path}")
+    master_row, lot_row = master_rows[0], lot_rows[0]
+    digest = sha256_file(path)
+    end = float(all_manifest.at[master_row, "start"]) + sf.info(path).duration
+    for frame, row in ((all_manifest, master_row), (lot_manifest, lot_row)):
+        frame.at[row, "sha256"] = digest
+        frame.at[row, "end"] = str(end)
+        frame.at[row, "calibration_status"] = "downloaded"
+
+
 def free_gb(path: Path) -> float:
     path.mkdir(parents=True, exist_ok=True)
     return shutil.disk_usage(path).free / 2**30
@@ -364,9 +381,10 @@ def download_lots(cfg: dict, lots: list[str], dry_run: bool = False) -> None:
             p = Path(r.local_path)
             download(url, p, cfg["paths"]["min_free_disk_gb"], dry_run=dry_run)
             if not dry_run:
-                allm.at[row, "sha256"] = sha256_file(p)
-                allm.at[row, "calibration_status"] = "cfg_downloaded"
+                _mark_downloaded(allm, ldf, str(p))
         allm.to_csv(man / "ukdale_all.csv", index=False)
+        if not dry_run:
+            ldf.to_csv(man / "lots" / f"{lot}.csv", index=False)
         print(f"lot {lot}: {len(ldf)} files, free disk {free_gb(raw):.1f} GB")
 
 

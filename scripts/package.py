@@ -19,8 +19,13 @@ with zipfile.ZipFile(OUT / "tests.zip", "w", zipfile.ZIP_DEFLATED) as z:
 with zipfile.ZipFile(OUT / "results.zip", "w", zipfile.ZIP_DEFLATED) as z:
     r = ROOT / "results"
     for n in ("runs.csv", "failed_runs.csv", "preparation_costs.csv", "decisions.json", "final_by_lot.csv", "final_summary.csv",
-              "final_paired.csv", "metropt_mining.json", "figures", "equivalence", "eventlogs", "table_feasibility_failures.csv",
-              "table_equivalence.csv", "table_preparation_cost.csv"):
+              "final_paired.csv", "metropt_mining.json", "post_hoc_linear.json", "cpu_usage.json", "figures",
+              "equivalence", "eventlogs", "table_feasibility_failures.csv", "table_equivalence.csv",
+              "table_preparation_cost.csv"):
         if (r / n).exists(): add(z, r / n)
+    for n in ("runs.csv", "preparation_costs.csv", "table_preparation_cost.csv"):
+        if (r / "archive_run1" / n).exists(): add(z, r / "archive_run1" / n)
     add(z, ROOT / "src" / "bigdata" / "plots.py")
+    add(z, ROOT / "scripts" / "post_hoc_linear.py")
+    add(z, ROOT / "scripts" / "cpu_usage.py")
 print("wrote", OUT / "tests.zip", OUT / "results.zip")

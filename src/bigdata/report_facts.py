@@ -25,14 +25,18 @@ def main() -> None:
         L.append("| " + " | ".join(map(str, k)) + f" | {len(g)} | {g.duration_s.median():.2f} | {g.duration_s.min():.2f} | {g.duration_s.max():.2f} |")
     for name in ("decisions.json", "final_summary.csv", "final_paired.csv", "metropt_mining.json", "preparation_costs.csv"):
         f = res / name
+        source = f"results/{name}"
+        if name == "preparation_costs.csv" and not f.exists():
+            f = res / "archive_run1" / name
+            source = f"results/archive_run1/{name}"
         if f.exists():
             body = f.read_text()
             if name == "decisions.json":
                 d = json.loads(body); keys = ("model", "cv", "margin_relative", "margin_quantile", "B2", "n_calibration_runs", "fit_and_select_seconds", "calibration_cost_s")
                 body = json.dumps({k: d[k] for k in keys if k in d}, indent=2)
-            L += ["", f"## results/{name}", "```", body[:6000], "```"]
+            L += ["", f"## {source}", "```", body[:6000], "```"]
         else:
-            L += ["", f"## results/{name}", "not executed / not available"]
+            L += ["", f"## {source}", "not executed / not available"]
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs" / "report_facts.md").write_text("\n".join(L))
     print("docs/report_facts.md written")

@@ -1,0 +1,27 @@
+{
+  "source": "results/runs.csv cpu_mean_pct",
+  "filter": "Spark, UK-DALE, workload A, raw scope, write completed, status OK, p=1",
+  "runs": 120,
+  "mean_system_cpu_percent": 23.501666666666665,
+  "logical_cpu_count": 8,
+  "equivalent_logical_cores": 1.8801333333333332,
+  "interpretation": "System-wide CPU utilization sampled while Spark ran; not process-isolated Spark CPU.",
+  "p1_core_minute_audit": {
+    "formula": "sum(p * duration_seconds) / 60; submit_duration_seconds includes Spark startup",
+    "all_spark_p1_write_runs": {
+      "runs": 189,
+      "without_startup": 61.99885034550013,
+      "with_startup": 80.45773261181688
+    },
+    "ukdale_raw_workload_a_p1_write_runs": {
+      "runs": 120,
+      "without_startup": 56.025016166549904,
+      "with_startup": 68.21447157875058
+    },
+    "report_claim": {
+      "with_startup": 61.3,
+      "without_startup": 39.9
+    },
+    "report_claim_reproduced_under_filters": false
+  }
+}

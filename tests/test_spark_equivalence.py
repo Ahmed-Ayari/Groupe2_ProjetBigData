@@ -1,13 +1,14 @@
 """PySpark vs B0 equivalence on SYNTHETIC extracts (includes file-boundary windows, gaps, Treatment B)."""
+import pytest
+
+pytest.importorskip("pyspark")
+
 import json
 import numpy as np
 import pandas as pd
-import pytest
 from bigdata import synth, local_ref, ukdale, spark_jobs as S
 from bigdata.equivalence import compare, read_parquet_dir
 from bigdata.config import tol
-
-pytest.importorskip("pyspark")
 
 
 @pytest.fixture(scope="module")

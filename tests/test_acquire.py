@@ -25,6 +25,31 @@ def test_file_start_ns_accepts_ceda_hyphenated_filename():
     assert acquire.file_start_ns("vi-1363392000_236972.flac") == 1363392000 * 10**9 + 236972 * 1000
 
 
+def test_mark_downloaded_updates_master_and_lot_manifest(tmp_path):
+    import pandas as pd
+    import soundfile as sf
+
+    path = tmp_path / "sample.flac"
+    sf.write(path, [0.0] * 16000, 16000, format="FLAC", subtype="PCM_16")
+    row = {
+        "local_path": str(path),
+        "start": 1000.0,
+        "sha256": "",
+        "end": "",
+        "calibration_status": "to_download",
+    }
+    all_manifest = pd.DataFrame([row])
+    lot_manifest = pd.DataFrame([{**row, "lot_id": "cal_1", "split": "calibration"}])
+
+    acquire._mark_downloaded(all_manifest, lot_manifest, str(path))
+
+    expected_hash = acquire.sha256_file(path)
+    for manifest in (all_manifest, lot_manifest):
+        assert manifest.at[0, "sha256"] == expected_hash
+        assert float(manifest.at[0, "end"]) == 1001.0
+        assert manifest.at[0, "calibration_status"] == "downloaded"
+
+
 def test_listing_coverage_includes_realized_ratio_expansion():
     cfg = acquire.load_config(ROOT / "configs" / "default.yaml")
     targets = acquire._lot_targets(cfg)

@@ -11,7 +11,15 @@ results/out/
 results/eventlogs/
 results/reference/
 results/equivalence/
-results/figures/
+results/figures/*
+!results/figures/fig_pilot.png
+!results/figures/fig_time_vs_volume.png
+!results/figures/fig_speedup_efficiency.png
+!results/figures/fig_partitions_effect.png
+!results/figures/fig_initial_effective_partitions.png
+!results/figures/fig_model_accuracy.png
+!results/figures/fig_final_cost_hit_rate.png
+!results/figures/fig_task_times.png
 results/metropt_scores.parquet
 
 logs/
